@@ -490,9 +490,6 @@
   </div>
 
   <!-- Attach JavaScript Engine & Controllers -->
-  <script src="eighths_adv_batches.js"></script>
-  <script src="triplets_adv_batches.js"></script>
-  <script src="sixteenths_adv_batches.js"></script>
   <script src="metronome.js?v=1.43"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1316,21 +1313,21 @@
 
         if (p.isSixteenthsAdvRoutine) {
           alert("🥁 Starting 16th Adv Rhythm Routine!\n3,641 Batches (65,536 16th Patterns) • 4 Bars Per Pattern @ 60 BPM");
-          metronome.startSixteenthsAdvRoutine();
+          void metronome.startSixteenthsAdvRoutine();
           document.getElementById('btnTabTrainers').click();
           return;
         }
 
         if (p.isTripletsAdvRoutine) {
           alert("🥁 Starting 8th Triplet Adv Rhythm Routine!\n228 Batches (4096 Triplet Patterns) • 4 Bars Per Pattern @ 60 BPM");
-          metronome.startTripletsAdvRoutine();
+          void metronome.startTripletsAdvRoutine();
           document.getElementById('btnTabTrainers').click();
           return;
         }
 
         if (p.isEighthsAdvRoutine) {
           alert("🥁 Starting 8th Adv Rhythm Routine!\n15 Batches (256 Patterns) • 4 Bars Per Pattern @ 60 BPM");
-          metronome.startEighthsAdvRoutine();
+          void metronome.startEighthsAdvRoutine();
           document.getElementById('btnTabTrainers').click();
           return;
         }

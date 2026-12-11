@@ -4,6 +4,8 @@
  * and Subdivisions Intelligent Preset Routine Engine with 1-Min Inter-Tempo Breaks.
  */
 
+window.__batchCache = {};
+
 class MetronomeEngine {
   constructor() {
     // Audio Context & State
@@ -719,10 +721,23 @@ class MetronomeEngine {
     }, 100);
   }
 
+  // --- Advanced routine datasets: fetched on first use, never on page load ---
+  async loadBatchData(name) {
+    if (window.__batchCache[name]) return window.__batchCache[name];
+    // shortcut: two starts during the same fetch both download it; cache the promise if that ever matters.
+    const bar = document.getElementById('mainStatusBar');
+    if (bar) bar.textContent = `Loading ${name} patterns…`;
+    const res = await fetch(`${name}_adv_batches.json`);
+    if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+    window.__batchCache[name] = await res.json();
+    return window.__batchCache[name];
+  }
+
   // --- 8th Adv Rhythm Preset Routine Logic (256 Shuffled Variations in 15 Batches) ---
   getEighthsAdvBatchPatterns(batchIdx) {
-    if (typeof EIGHTHS_ADV_PREBUILT_BATCHES !== 'undefined' && EIGHTHS_ADV_PREBUILT_BATCHES[batchIdx]) {
-      return EIGHTHS_ADV_PREBUILT_BATCHES[batchIdx].patterns;
+    const batches = window.__batchCache.eighths;
+    if (batches && batches[batchIdx]) {
+      return batches[batchIdx].patterns;
     }
     const allPatterns = this.generateShuffled256EighthPatterns();
     const batchSize = 18;
@@ -781,13 +796,22 @@ class MetronomeEngine {
     return [];
   }
 
-  startEighthsAdvRoutine() {
+  async startEighthsAdvRoutine() {
     this.stop();
     this.eighthsAdvRoutineActive = true;
     this.subdivisionsRoutineActive = false;
     this.eighthsTrainingRoutineActive = false;
     this.sixteenthsTrainingRoutineActive = false;
     this.tripletsTrainingRoutineActive = false;
+
+    try {
+      await this.loadBatchData('eighths');
+    } catch (e) {
+      this.eighthsAdvRoutineActive = false;
+      const bar = document.getElementById('mainStatusBar');
+      if (bar) bar.textContent = 'Could not load patterns — check the connection';
+      return;
+    }
 
     const completed = this.getCompletedEighthsAdvBatches();
     let targetBatchIdx = 0;
@@ -886,8 +910,9 @@ class MetronomeEngine {
 
   // --- 8th Triplet Adv Rhythm Preset Routine Logic (4096 Variations in 228 Batches) ---
   getTripletsAdvBatchPatterns(batchIdx) {
-    if (typeof TRIPLETS_ADV_PREBUILT_BATCHES !== 'undefined' && TRIPLETS_ADV_PREBUILT_BATCHES[batchIdx]) {
-      return TRIPLETS_ADV_PREBUILT_BATCHES[batchIdx].patterns;
+    const batches = window.__batchCache.triplets;
+    if (batches && batches[batchIdx]) {
+      return batches[batchIdx].patterns;
     }
     return [];
   }
@@ -903,7 +928,7 @@ class MetronomeEngine {
     return [];
   }
 
-  startTripletsAdvRoutine() {
+  async startTripletsAdvRoutine() {
     this.stop();
     this.tripletsAdvRoutineActive = true;
     this.eighthsAdvRoutineActive = false;
@@ -911,6 +936,15 @@ class MetronomeEngine {
     this.eighthsTrainingRoutineActive = false;
     this.sixteenthsTrainingRoutineActive = false;
     this.tripletsTrainingRoutineActive = false;
+
+    try {
+      await this.loadBatchData('triplets');
+    } catch (e) {
+      this.tripletsAdvRoutineActive = false;
+      const bar = document.getElementById('mainStatusBar');
+      if (bar) bar.textContent = 'Could not load patterns — check the connection';
+      return;
+    }
 
     const completed = this.getCompletedTripletsAdvBatches();
     let targetBatchIdx = 0;
@@ -1009,8 +1043,9 @@ class MetronomeEngine {
 
   // --- 16th Adv Rhythm Preset Routine Logic (65,536 Variations in 3,641 Batches) ---
   getSixteenthsAdvBatchPatterns(batchIdx) {
-    if (typeof SIXTEENTHS_ADV_PREBUILT_BATCHES !== 'undefined' && SIXTEENTHS_ADV_PREBUILT_BATCHES[batchIdx]) {
-      return SIXTEENTHS_ADV_PREBUILT_BATCHES[batchIdx].patterns;
+    const batches = window.__batchCache.sixteenths;
+    if (batches && batches[batchIdx]) {
+      return batches[batchIdx].patterns;
     }
     return [];
   }
@@ -1026,7 +1061,7 @@ class MetronomeEngine {
     return [];
   }
 
-  startSixteenthsAdvRoutine() {
+  async startSixteenthsAdvRoutine() {
     this.stop();
     this.sixteenthsAdvRoutineActive = true;
     this.tripletsAdvRoutineActive = false;
@@ -1035,6 +1070,15 @@ class MetronomeEngine {
     this.eighthsTrainingRoutineActive = false;
     this.sixteenthsTrainingRoutineActive = false;
     this.tripletsTrainingRoutineActive = false;
+
+    try {
+      await this.loadBatchData('sixteenths');
+    } catch (e) {
+      this.sixteenthsAdvRoutineActive = false;
+      const bar = document.getElementById('mainStatusBar');
+      if (bar) bar.textContent = 'Could not load patterns — check the connection';
+      return;
+    }
 
     const completed = this.getCompletedSixteenthsAdvBatches();
     let targetBatchIdx = 0;
