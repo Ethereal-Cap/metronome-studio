@@ -9,6 +9,8 @@ It is engineered with sub-millisecond lookahead scheduling, zero backend depende
 ## 🌟 Key Features
 
 * **🔊 Sub-Millisecond Precision**: Powered by the Web Audio API lookahead scheduler (20–300 BPM).
+* **📲 Installable & Offline**: A web manifest and service worker let you install it to your home screen; the app shell and every pattern dataset you have used keep working with no network at all.
+* **🔄 Progress Syncing**: Completed tempos and completed batches save to `completed_tempos.json` and `completed_batches.json`, merged against what is already there and committed to GitHub only when something really changed.
 * **🎨 Studio Emerald Theme**: Sleek, glassmorphic dark mode design fitted for single-page viewports.
 * **🎯 Mute / Gap Trainer**: Set *Bars Played* vs *Bars Muted* (e.g. 1 Played / 3 Muted). Synchronized text and color transitions to **Golden Yellow** on Beat 1 when muted to build your internal clock.
 * **📈 Independent Tempo Ramp**:

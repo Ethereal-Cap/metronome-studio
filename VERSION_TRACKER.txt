@@ -2,6 +2,14 @@
 APEX METRONOME STUDIO - VERSION TRACKER & CHANGELOG
 ===============================================================================
 
+[Version 1.44] - Installable, offline, on-demand pattern data
+- Pattern data loads on demand (loadBatchData()); the three 17 MB *_adv_batches.js bundles are deleted and read as .json only when a routine starts.
+- index.html is a pure redirect to metronome.html.
+- manifest.webmanifest + sw.js: the app installs to the home screen and runs offline (shell network-first, pattern datasets cache-first).
+- Batch progress syncs through completed_batches.json behind the same set-equality gate as completed_tempos.json.
+- Batch completion logs through the password modal instead of prompt() (prompt() is unreliable in an installed PWA).
+- Advanced routines report their real 60 BPM, Space starts/pauses, Ctrl+Space stops.
+
 [Version 1.43] - One page, one version
 - Output-latency visual sync: DOM highlights follow the audio hardware attack timestamp.
 - Real count-in totals: count-in bars/beats report actual remaining counts.

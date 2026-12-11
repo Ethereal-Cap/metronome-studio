@@ -1,11 +1,11 @@
 // Offline practice: shell files are network-first (never pinned to old code),
 // pattern datasets are cache-first (once used, they stay available offline).
 // The cache name carries the app version, so a version bump retires the old cache.
-const CACHE = 'apex-v1.43';
+const CACHE = 'apex-v1.44';
 const SHELL = ['./metronome.html', './index.html', './metronome.js', './styles.css'];
 const DATASET = /(_adv_batches|completed_tempos)\.json$/;
 
-// ?v=1.43 is a cache-busting tag on the same file: key by pathname so both share one entry.
+// ?v=1.44 is a cache-busting tag on the same file: key by pathname so both share one entry.
 const keyOf = (url) => new Request(new URL(url).pathname);
 
 self.addEventListener('install', (event) => {
