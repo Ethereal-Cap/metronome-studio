@@ -77,7 +77,8 @@ This launches a zero-dependency HTTP server on port 8000 and opens `http://local
 
 | Key | Action |
 | :--- | :--- |
-| **`Space`** | Start / Stop Metronome |
+| **`Space`** | Start / Pause / Resume |
+| **`Ctrl + Space`** | Stop (back to a plain metronome) |
 | **`P`** | Pause / Resume |
 | **`T`** | Tap Tempo |
 | **`↑ / ↓`** | Adjust BPM (+1 / -1) |
