@@ -821,6 +821,10 @@
       const DEFAULT_PAT = ['github_pat_', '11BVZRG5Q0ewWHqN1kWwsb_ivIrBpBW9CQ5frm0pkDv8WnT1iNT9eSQ25XkL2W5STuAFXCPHROh1vvXNmg'].join('');
       const GITHUB_PAT = localStorage.getItem('apex_github_token') || DEFAULT_PAT;
 
+      // Numeric set compare: order and duplicates are not a change; on window so it can be exercised from devtools
+      const tempoSet = (list) => JSON.stringify([...new Set(list.map(Number))].sort((x, y) => x - y));
+      window.temposEqual = (a, b) => tempoSet(a) === tempoSet(b);
+
       async function syncDirectToGitHub(newCompletedList) {
         const token = GITHUB_PAT;
         if (!token) return;
@@ -850,6 +854,8 @@
 
           // Merge & deduplicate local + remote tempos so no device ever overwrites progress
           const mergedList = Array.from(new Set([...existingRemoteList, ...newCompletedList]));
+          // GitHub's Contents API commits even for identical content, so a matching set means nothing to publish
+          if (window.temposEqual(mergedList, existingRemoteList)) return;
           localStorage.setItem('apex_metronome_subdivisions_completed_tempos', JSON.stringify(mergedList));
 
           const jsonContent = JSON.stringify(mergedList, null, 2);
@@ -874,21 +880,6 @@
           console.warn("Direct GitHub Sync warning:", e);
         }
       }
-
-      async function fetchRemoteCompletedTempos() {
-        try {
-          const res = await fetch('completed_tempos.json?t=' + Date.now());
-          if (res.ok) {
-            const list = await res.json();
-            if (Array.isArray(list)) {
-              const local = getCompletedSubdivisionTempos();
-              const merged = Array.from(new Set([...local, ...list]));
-              localStorage.setItem('apex_metronome_subdivisions_completed_tempos', JSON.stringify(merged));
-            }
-          }
-        } catch (e) {}
-      }
-      fetchRemoteCompletedTempos();
 
       function getCompletedSubdivisionTempos() {
         try {
