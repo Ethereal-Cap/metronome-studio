@@ -1,5 +1,5 @@
 /**
- * ULTIMATE OFFLINE METRONOME - JS ENGINE (v1.01)
+ * ULTIMATE OFFLINE METRONOME - JS ENGINE (v1.43)
  * Features Web Audio API lookahead scheduling with sub-frame synchronized visual ticks
  * and Subdivisions Intelligent Preset Routine Engine with 1-Min Inter-Tempo Breaks.
  */

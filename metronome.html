@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Apex Metronome Studio v1.33</title>
+  <title>Apex Metronome Studio v1.43</title>
   <meta name="theme-color" content="#121214">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="styles.css?v=1.33">
+  <link rel="stylesheet" href="styles.css?v=1.43">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@
   <header class="app-header">
     <div class="brand-title">
       <span class="brand-icon">⏱️</span>
-      <span>Apex Metronome Studio <span style="font-size:0.75rem; color:var(--accent-primary); font-weight:700;">v1.3</span></span>
+      <span>Apex Metronome Studio <span style="font-size:0.75rem; color:var(--accent-primary); font-weight:700;">v1.43</span></span>
     </div>
   </header>
 
@@ -493,7 +493,7 @@
   <script src="eighths_adv_batches.js"></script>
   <script src="triplets_adv_batches.js"></script>
   <script src="sixteenths_adv_batches.js"></script>
-  <script src="metronome.js?v=1.33"></script>
+  <script src="metronome.js?v=1.43"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // Elements
@@ -1255,6 +1255,8 @@
       }
 
       function applyPreset(p) {
+        resetAppToDefaults();
+
         if (p.isSubdivisionsRoutine) {
           let candidates = [];
           const completedSet = new Set(getCompletedSubdivisionTempos());
@@ -1306,7 +1308,7 @@
         }
 
         if (p.isEighthsRoutine) {
-          alert("🥁 Starting 8ths Rhythm Training Routine!\n22 Patterns • 4 Bars Per Pattern • Permanent Quarter Note Subdivisions");
+          alert("🥁 Starting 8ths Rhythm Training Routine!\n12 Patterns • 4 Bars Per Pattern • Permanent Quarter Note Subdivisions");
           metronome.startEighthsTrainingRoutine();
           document.getElementById('btnTabTrainers').click();
           return;
@@ -1334,7 +1336,7 @@
         }
 
         if (p.isSixteenthsRoutine) {
-          alert("🥁 Starting 16th Rhythm Training Routine!\n46 Patterns • 4 Bars Per Pattern • Permanent Quarter Note Subdivisions");
+          alert("🥁 Starting 16th Rhythm Training Routine!\n35 Patterns • 4 Bars Per Pattern • Permanent Quarter Note Subdivisions");
           metronome.startSixteenthsTrainingRoutine();
           document.getElementById('btnTabTrainers').click();
           return;

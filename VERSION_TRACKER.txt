@@ -2,6 +2,16 @@
 APEX METRONOME STUDIO - VERSION TRACKER & CHANGELOG
 ===============================================================================
 
+[Version 1.43] - One page, one version
+- Output-latency visual sync: DOM highlights follow the audio hardware attack timestamp.
+- Real count-in totals: count-in bars/beats report actual remaining counts.
+- Keyboard: Space toggles play/stop, Ctrl+Space stops.
+- Stop returns to a plain metronome view (routine state cleared, hand-built grid preserved unless leaving a routine).
+- Progress sync to GitHub is gated on real change (no commit on every page load).
+- Launcher hardened.
+- One generator (generate_all_genre_batches.py), single page: index.html is now a redirect to metronome.html.
+- Version stamps unified to 1.43 (title, cache keys, header badge, engine header).
+
 [Version 1.42] - Backup: E:\music backup\version 1.42 - Pushed to GitHub
 - Added 3 New Advanced Rhythm Preset Routines:
   - "8th adv rhythm": 256 binary 8th-note patterns pre-packaged into 15 Batches (18 patterns each @ 60 BPM, 4 bars per pattern).
