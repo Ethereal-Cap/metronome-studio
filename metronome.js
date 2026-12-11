@@ -808,7 +808,7 @@ class MetronomeEngine {
 
     this.beatsPerMeasure = 4;
     this.subdivision = 2;
-    this.tempo = 60;
+    this.setTempo(60);
 
     this.applyEighthsAdvStepState();
     this.start();
@@ -931,7 +931,7 @@ class MetronomeEngine {
 
     this.beatsPerMeasure = 4;
     this.subdivision = 3;
-    this.tempo = 60;
+    this.setTempo(60);
 
     this.applyTripletsAdvStepState();
     this.start();
@@ -1055,7 +1055,7 @@ class MetronomeEngine {
 
     this.beatsPerMeasure = 4;
     this.subdivision = 4;
-    this.tempo = 60;
+    this.setTempo(60);
 
     this.applySixteenthsAdvStepState();
     this.start();
