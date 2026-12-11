@@ -34,11 +34,19 @@ Because Apex Metronome Studio runs entirely client-side, it can be hosted online
 ### Method 1: GitHub Pages (Recommended)
 
 1. Create a repository on [GitHub.com](https://github.com) (*e.g.* `metronome-studio`).
-2. Push your project files:
+2. Push the app shell, its install metadata and the pattern datasets:
    - `index.html`
    - `metronome.html`
    - `styles.css`
    - `metronome.js`
+   - `manifest.webmanifest`
+   - `sw.js`
+   - `icons/` (`icon-192.png`, `icon-512.png`)
+   - `eighths_adv_batches.json`
+   - `triplets_adv_batches.json`
+   - `sixteenths_adv_batches.json`
+
+   The three `*_adv_batches.json` files hold the pattern data the advanced routines fetch on demand — without them those routines fail with a 404. `manifest.webmanifest`, `sw.js` and `icons/` are what make the app installable and offline-capable. `completed_tempos.json` and `completed_batches.json` are optional on Pages: the local launcher writes them, and on a hosted copy they are only read (the app falls back silently and keeps progress in `localStorage` when they are absent).
 3. Go to **Settings ➔ Pages** in your GitHub repository.
 4. Select `main` branch under **Source** and click **Save**.
 5. Your live URL will be:
@@ -49,7 +57,7 @@ Because Apex Metronome Studio runs entirely client-side, it can be hosted online
 ### Method 2: Netlify Drop (Instant 30-Second Hosting)
 
 1. Go to [Netlify Drop](https://app.netlify.com/drop).
-2. Drag and drop the project folder onto the dropzone.
+2. Drag and drop the project folder onto the dropzone — it must contain the same files as the GitHub Pages list above (the app shell, `manifest.webmanifest`, `sw.js`, `icons/` and the three `*_adv_batches.json`).
 3. Open the generated live HTTPS URL on your phone or tablet immediately!
 
 ---
