@@ -648,8 +648,10 @@
 
         // Full stop: hand the view back as a plain metronome (tempo/signature untouched)
         if (!isPlaying && !isPaused) {
-          metronome.initSubdivisionGrid(false);
-          renderBeatGrid();
+          if (e.detail.wasRoutine) {
+            metronome.initSubdivisionGrid(false);
+            renderBeatGrid();
+          }
           metronome.practiceElapsedSec = 0;
           mainSessionTimerDisplay.textContent = metronome.sessionTimerDuration > 0
             ? `Session Limit: ${formatMMSS(metronome.sessionTimerDuration)}`
