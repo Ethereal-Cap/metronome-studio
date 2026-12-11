@@ -98,9 +98,14 @@ def sync_to_github():
             return
     print("✅ GitHub Sync Complete!")
 
+class Server(socketserver.ThreadingTCPServer):
+    # One thread per connection: a stalled client can no longer freeze the app.
+    daemon_threads = True
+    allow_reuse_address = True
+
 def start_server():
     # Loopback only: nothing on the Wi-Fi may read this folder.
-    with socketserver.TCPServer(("127.0.0.1", PORT), QuietHTTPRequestHandler) as httpd:
+    with Server(("127.0.0.1", PORT), QuietHTTPRequestHandler) as httpd:
         httpd.serve_forever()
 
 if __name__ == '__main__':
