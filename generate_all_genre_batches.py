@@ -189,20 +189,22 @@ def build_batches(num_bits, total_combos, batch_size, score_fn, json_path, js_pa
     print(f"Generated {total_batches} batches for {js_var_name} ({len(genre_patterns)} Genre patterns up front, {len(remaining_patterns)} interleaved).")
 
 def run_all():
+    from pathlib import Path
+    music_dir = Path(__file__).resolve().parent
     print("Generating Genre-Prioritized Batches...")
     build_batches(8, 256, 18, score_eighth_pattern,
-                  r"G:\My Drive\Python Scripts\music\eighths_adv_batches.json",
-                  r"G:\My Drive\Python Scripts\music\eighths_adv_batches.js",
+                  str(music_dir / "eighths_adv_batches.json"),
+                  str(music_dir / "eighths_adv_batches.js"),
                   "EIGHTHS_ADV_PREBUILT_BATCHES")
 
     build_batches(12, 4096, 18, score_triplet_pattern,
-                  r"G:\My Drive\Python Scripts\music\triplets_adv_batches.json",
-                  r"G:\My Drive\Python Scripts\music\triplets_adv_batches.js",
+                  str(music_dir / "triplets_adv_batches.json"),
+                  str(music_dir / "triplets_adv_batches.js"),
                   "TRIPLETS_ADV_PREBUILT_BATCHES")
 
     build_batches(16, 65536, 18, score_sixteenth_pattern,
-                  r"G:\My Drive\Python Scripts\music\sixteenths_adv_batches.json",
-                  r"G:\My Drive\Python Scripts\music\sixteenths_adv_batches.js",
+                  str(music_dir / "sixteenths_adv_batches.json"),
+                  str(music_dir / "sixteenths_adv_batches.js"),
                   "SIXTEENTHS_ADV_PREBUILT_BATCHES")
 
 if __name__ == "__main__":
