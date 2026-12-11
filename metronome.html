@@ -440,7 +440,8 @@
     </div>
 
     <div class="hotkey-list">
-      <span><span class="kbd-badge">Space</span> Start/Stop</span>
+      <span><span class="kbd-badge">Space</span> Start / Pause-Resume</span>
+      <span><span class="kbd-badge">Ctrl+Space</span> Stop</span>
       <span><span class="kbd-badge">P</span> Pause/Resume</span>
       <span><span class="kbd-badge">T</span> Tap Tempo</span>
       <span><span class="kbd-badge">Scroll</span> BPM / Vol</span>
@@ -643,6 +644,19 @@
           btnPauseMaster.style.background = 'rgba(245, 158, 11, 0.15)';
           btnPauseMaster.style.borderColor = '#f59e0b';
           btnPauseMaster.style.color = '#fbbf24';
+        }
+
+        // Full stop: hand the view back as a plain metronome (tempo/signature untouched)
+        if (!isPlaying && !isPaused) {
+          if (e.detail.wasRoutine) {
+            metronome.initSubdivisionGrid(false);
+            renderBeatGrid();
+          }
+          metronome.practiceElapsedSec = 0;
+          mainSessionTimerDisplay.textContent = metronome.sessionTimerDuration > 0
+            ? `Session Limit: ${formatMMSS(metronome.sessionTimerDuration)}`
+            : 'Session Timer: --:--';
+          updateMainStatusBar(1, false);
         }
       });
 
@@ -1616,9 +1630,13 @@
       document.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 
-        if (e.code === 'Space') {
+        if (e.code === 'Space' && e.ctrlKey) {
           e.preventDefault();
-          btnPlayMaster.click();
+          if (metronome.isPlaying || metronome.isPaused) btnPlayMaster.click();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          if (metronome.isPlaying || metronome.isPaused) btnPauseMaster.click();
+          else btnPlayMaster.click();
         } else if (e.code === 'KeyP') {
           e.preventDefault();
           btnPauseMaster.click();

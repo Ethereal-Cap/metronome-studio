@@ -258,7 +258,7 @@ class MetronomeEngine {
     this.stopSubdivisionsBreakTimer();
 
     window.dispatchEvent(new CustomEvent('metronome-state-changed', {
-      detail: { isPlaying: false, isPaused: true }
+      detail: { isPlaying: false, isPaused: true, wasRoutine: false }
     }));
   }
 
@@ -298,6 +298,7 @@ class MetronomeEngine {
   }
 
   stop() {
+    const wasRoutine = this.subdivisionsRoutineActive || this.eighthsTrainingRoutineActive || this.eighthsAdvRoutineActive || this.tripletsAdvRoutineActive || this.sixteenthsAdvRoutineActive || this.sixteenthsTrainingRoutineActive || this.tripletsTrainingRoutineActive || this.routineActive;
     this.isPlaying = false;
     this.isPaused = false;
     this.inCountIn = false;
@@ -322,7 +323,7 @@ class MetronomeEngine {
     this.stopSubdivisionsBreakTimer();
 
     window.dispatchEvent(new CustomEvent('metronome-state-changed', {
-      detail: { isPlaying: false, isPaused: false }
+      detail: { isPlaying: false, isPaused: false, wasRoutine }
     }));
   }
 
