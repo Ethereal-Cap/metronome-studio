@@ -17,6 +17,9 @@ from urllib.parse import unquote
 PORT = 8520
 DIRECTORY = os.path.dirname(os.path.abspath(__file__))
 MAX_BODY = 64 * 1024
+BATCH_KEYS = ('eighths', 'triplets', 'sixteenths')
+MAX_BATCH_NUMBER = 3641
+PROGRESS_FILES = ('completed_tempos.json', 'completed_batches.json')
 
 class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
@@ -39,9 +42,11 @@ class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             super().do_GET()
 
     def do_POST(self):
-        if self.path.split('?', 1)[0] != '/api/save-progress':
+        route, _, query = self.path.partition('?')
+        if route != '/api/save-progress':
             self.send_error(501, 'only POST /api/save-progress is supported')
             return
+        batches = query == 'file=batches'
         try:
             content_length = int(self.headers.get('Content-Length', 0))
         except ValueError:
@@ -51,19 +56,27 @@ class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_error(413, 'progress body exceeds 64 KB')
             return
         try:
-            tempos = json.loads(self.rfile.read(content_length))
+            payload = json.loads(self.rfile.read(content_length))
         except ValueError:
             self.send_error(400, 'body is not valid JSON')
             return
-        if not isinstance(tempos, list) or not all(type(t) is int and 20 <= t <= 400 for t in tempos):
-            self.send_error(400, 'expected a JSON list of integers in 20..400')
-            return
-        json_path = os.path.join(DIRECTORY, 'completed_tempos.json')
+        if batches:
+            if (not isinstance(payload, dict) or set(payload) != set(BATCH_KEYS)
+                    or not all(isinstance(v, list) and all(type(b) is int and 1 <= b <= MAX_BATCH_NUMBER for b in v)
+                               for v in payload.values())):
+                self.send_error(400, 'expected {"eighths": [...], "triplets": [...], "sixteenths": [...]} with integers in 1..3641')
+                return
+            json_path = os.path.join(DIRECTORY, 'completed_batches.json')
+        else:
+            if not isinstance(payload, list) or not all(type(t) is int and 20 <= t <= 400 for t in payload):
+                self.send_error(400, 'expected a JSON list of integers in 20..400')
+                return
+            json_path = os.path.join(DIRECTORY, 'completed_tempos.json')
         tmp_path = json_path + '.tmp'
         try:
             # Temp file in the same directory + os.replace: a bad request can never truncate the real file.
             with open(tmp_path, 'w', encoding='utf-8') as f:
-                json.dump(tempos, f)
+                json.dump(payload, f)
             os.replace(tmp_path, json_path)
         except OSError as e:
             self.send_error(500, f'could not write progress: {e}')
@@ -76,19 +89,19 @@ class QuietHTTPRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 def sync_to_github():
-    json_path = os.path.join(DIRECTORY, 'completed_tempos.json')
-    if not os.path.exists(json_path):
-        return
-
     def git(*args):
         return subprocess.run(['git', *args], cwd=DIRECTORY, capture_output=True, text=True, check=False)
 
-    if git('diff', '--quiet', '--', 'completed_tempos.json').returncode == 0:
-        print("\nNothing to sync: completed_tempos.json is unchanged.")
+    # Only the files that actually differ from HEAD are staged, so a no-op session commits nothing.
+    changed = [f for f in PROGRESS_FILES
+               if os.path.exists(os.path.join(DIRECTORY, f))
+               and git('status', '--porcelain', '--', f).stdout.strip()]
+    if not changed:
+        print("\nNothing to sync: progress files are unchanged.")
         return
-    print("\n🔄 Syncing completed_tempos.json to GitHub...")
-    for args in (['add', 'completed_tempos.json'],
-                 ['commit', '-m', 'Auto-sync subdivisions completed tempos'],
+    print(f"\n🔄 Syncing {', '.join(changed)} to GitHub...")
+    for args in (['add', *changed],
+                 ['commit', '-m', 'Auto-sync practice progress: ' + ', '.join(changed)],
                  ['pull', '--rebase'],
                  ['push']):
         result = git(*args)

@@ -833,23 +833,21 @@
       const GITHUB_PAT = localStorage.getItem('apex_github_token') || DEFAULT_PAT;
 
       // Numeric set compare: order and duplicates are not a change; on window so it can be exercised from devtools
-      const tempoSet = (list) => JSON.stringify([...new Set(list.map(Number))].sort((x, y) => x - y));
-      window.temposEqual = (a, b) => tempoSet(a) === tempoSet(b);
+      const numSet = (list) => JSON.stringify([...new Set((Array.isArray(list) ? list : []).map(Number))].sort((x, y) => x - y));
+      window.temposEqual = (a, b) => numSet(a) === numSet(b);
 
-      async function syncDirectToGitHub(newCompletedList) {
+      // One Contents-API write for either progress file: GET main's copy, merge, and PUT only when the merged
+      // set differs from what main already holds (GitHub commits even for identical content).
+      async function putProgressToGitHub({ path, local, merge, same, message, remember }) {
         const token = GITHUB_PAT;
         if (!token) return;
 
         try {
-          const owner = 'Ethereal-Cap';
-          const repo = 'metronome-studio';
-          const path = 'completed_tempos.json';
-          const url = `https://api.github.com/repos/${owner}/${repo}/contents/${path}`;
-
+          const url = `https://api.github.com/repos/Ethereal-Cap/metronome-studio/contents/${path}`;
           const authHeader = token.startsWith('github_pat_') ? `Bearer ${token}` : `token ${token}`;
 
           let sha = null;
-          let existingRemoteList = [];
+          let remote = null;
           const getRes = await fetch(url, {
             headers: { 'Authorization': authHeader }
           });
@@ -857,23 +855,19 @@
             const getData = await getRes.json();
             sha = getData.sha;
             try {
-              const decodedStr = decodeURIComponent(escape(atob(getData.content.replace(/\s/g, ''))));
-              const parsed = JSON.parse(decodedStr);
-              if (Array.isArray(parsed)) existingRemoteList = parsed;
+              remote = JSON.parse(decodeURIComponent(escape(atob(getData.content.replace(/\s/g, '')))));
             } catch (e) {}
           }
 
-          // Merge & deduplicate local + remote tempos so no device ever overwrites progress
-          const mergedList = Array.from(new Set([...existingRemoteList, ...newCompletedList]));
-          // GitHub's Contents API commits even for identical content, so a matching set means nothing to publish
-          if (window.temposEqual(mergedList, existingRemoteList)) return;
-          localStorage.setItem('apex_metronome_subdivisions_completed_tempos', JSON.stringify(mergedList));
+          const merged = merge(remote, local);
+          if (same(merged, remote)) return;
+          if (remember) remember(merged);
 
-          const jsonContent = JSON.stringify(mergedList, null, 2);
+          const jsonContent = JSON.stringify(merged, null, 2);
           const contentEncoded = btoa(unescape(encodeURIComponent(jsonContent)));
 
           const bodyObj = {
-            message: 'Auto-sync subdivisions completed tempos from web app',
+            message: message,
             content: contentEncoded,
             branch: 'main'
           };
@@ -890,6 +884,56 @@
         } catch (e) {
           console.warn("Direct GitHub Sync warning:", e);
         }
+      }
+
+      async function syncDirectToGitHub(newCompletedList) {
+        await putProgressToGitHub({
+          path: 'completed_tempos.json',
+          local: newCompletedList,
+          // Merge & deduplicate local + remote tempos so no device ever overwrites progress
+          merge: (remote, mine) => Array.from(new Set([...(Array.isArray(remote) ? remote : []), ...mine])),
+          same: window.temposEqual,
+          message: 'Auto-sync subdivisions completed tempos from web app',
+          remember: (merged) => localStorage.setItem('apex_metronome_subdivisions_completed_tempos', JSON.stringify(merged))
+        });
+      }
+
+      // --- Advanced batch progress: completed_batches.json, one list per subdivision ---
+      const BATCH_KEYS = ['eighths', 'triplets', 'sixteenths'];
+      const BATCH_STORAGE_KEYS = {
+        eighths: 'apex_metronome_8th_adv_completed_batches',
+        triplets: 'apex_metronome_triplets_adv_completed_batches',
+        sixteenths: 'apex_metronome_sixteenths_adv_completed_batches'
+      };
+      const batchProgressSnapshot = () => ({
+        eighths: metronome.getCompletedEighthsAdvBatches(),
+        triplets: metronome.getCompletedTripletsAdvBatches(),
+        sixteenths: metronome.getCompletedSixteenthsAdvBatches()
+      });
+      // Same gate as tempos: identical numeric sets per key mean nothing to publish
+      window.batchesEqual = (a, b) => BATCH_KEYS.every(k => numSet((a || {})[k]) === numSet((b || {})[k]));
+
+      async function syncBatchesDirectToGitHub(local) {
+        await putProgressToGitHub({
+          path: 'completed_batches.json',
+          local: local,
+          // Union per key so the device that is behind never overwrites the other one's batches
+          merge: (remote, mine) => Object.fromEntries(BATCH_KEYS.map(k => [k, Array.from(new Set([...((remote && remote[k]) || []), ...mine[k]]))])),
+          same: window.batchesEqual,
+          message: 'Auto-sync advanced batch progress from web app',
+          remember: (merged) => BATCH_KEYS.forEach(k => localStorage.setItem(BATCH_STORAGE_KEYS[k], JSON.stringify(merged[k])))
+        });
+      }
+
+      // Called only when a batch is completed, never on load
+      function saveBatchProgress() {
+        const local = batchProgressSnapshot();
+        fetch('/api/save-progress?file=batches', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(local)
+        }).catch(() => {});
+        syncBatchesDirectToGitHub(local);
       }
 
       function getCompletedSubdivisionTempos() {
@@ -935,6 +979,16 @@
         })
         .catch(err => {
           // Silent fallback if completed_tempos.json not reachable
+        });
+
+      // Same contract for advanced batch progress: union the repo copy in, and write nothing when it adds nothing
+      fetch('completed_batches.json')
+        .then(res => res.json())
+        .then(fileData => {
+          if (metronome.mergeBatchProgress(fileData)) renderPresetsUI();
+        })
+        .catch(err => {
+          // Silent fallback if completed_batches.json not reachable
         });
 
 
@@ -1667,6 +1721,7 @@
       window.addEventListener('sixteenths-adv-batch-completed', () => {
         renderPresetsUI();
         updateMainStatusBar(1, false);
+        saveBatchProgress();
       });
 
       window.addEventListener('triplets-adv-training-update', (e) => {
@@ -1684,6 +1739,7 @@
       window.addEventListener('triplets-adv-batch-completed', () => {
         renderPresetsUI();
         updateMainStatusBar(1, false);
+        saveBatchProgress();
       });
 
       window.addEventListener('eighths-adv-training-update', (e) => {
@@ -1701,6 +1757,7 @@
       window.addEventListener('eighths-adv-batch-completed', () => {
         renderPresetsUI();
         updateMainStatusBar(1, false);
+        saveBatchProgress();
       });
 
       window.addEventListener('eighths-training-update', (e) => {

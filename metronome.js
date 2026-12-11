@@ -1061,6 +1061,30 @@ class MetronomeEngine {
     return [];
   }
 
+  // Union the fetched completed_batches.json into localStorage, key by key, so no device overwrites another.
+  // Returns true only when something was added, so a load that changes nothing writes nothing.
+  mergeBatchProgress(remote) {
+    const keys = {
+      eighths: 'apex_metronome_8th_adv_completed_batches',
+      triplets: 'apex_metronome_triplets_adv_completed_batches',
+      sixteenths: 'apex_metronome_sixteenths_adv_completed_batches'
+    };
+    let changed = false;
+    for (const name of Object.keys(keys)) {
+      let current = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(keys[name]) || '[]');
+        if (Array.isArray(parsed)) current = parsed;
+      } catch (e) {}
+      const remoteList = remote && Array.isArray(remote[name]) ? remote[name] : [];
+      const merged = Array.from(new Set([...current, ...remoteList]));
+      if (merged.length === current.length) continue;
+      localStorage.setItem(keys[name], JSON.stringify(merged));
+      changed = true;
+    }
+    return changed;
+  }
+
   async startSixteenthsAdvRoutine() {
     this.stop();
     this.sixteenthsAdvRoutineActive = true;
