@@ -15,8 +15,8 @@ It is engineered with sub-millisecond lookahead scheduling, zero backend depende
   * **Time Mode**: Start BPM to End/Max BPM (*e.g. 100 ➔ 135 BPM, +10 BPM every 1 min*).
   * **Bar Mode**: Increment tempo starting on Bar 5 or every N measures.
 * **🔄 Routine Presets with Silent Rest Breaks**:
-  * **`Full Hand`**: 120 ➔ 160 BPM, 3 Runs, 2-Minute Silent Break Countdowns between sets.
-  * **`Full Leg`**: 100 ➔ 135 BPM, 3 Runs, 2-Minute Silent Break Countdowns between sets.
+  * **`Full Hand`**: 120 ➔ 160 BPM, 3 Runs, 1-Minute Silent Break Countdowns between sets.
+  * **`Full Leg`**: 100 ➔ 135 BPM, 3 Runs, 1-Minute Silent Break Countdowns between sets.
   * **`Hand Single`**: 120 ➔ 160 BPM single 5-minute run.
   * **`Leg Single`**: 100 ➔ 135 BPM single 5-minute run.
 * **⏸️ Pause & Resume**: Freeze audio and all timers (*Bar counter, stopwatch, session limit, break timers*) at any instant and resume right where you left off.

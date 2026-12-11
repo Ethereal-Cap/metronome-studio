@@ -528,7 +528,7 @@
 
       function updateMainStatusBar(explicitBar = null, explicitMuteState = null) {
         if (metronome.inCountIn) {
-          mainStatusBar.textContent = `Count-In: Bar ${metronome.countInBarCount}/2`;
+          mainStatusBar.textContent = `Count-In: Bar ${metronome.countInBarCount}/${metronome.countInTotalBars}`;
           mainStatusBar.style.color = '#3b82f6';
           return;
         }
@@ -1441,7 +1441,7 @@
           } else if (p.isEighthsRoutine) {
             descText = `Interactive Training • 12 Patterns (4 Bars Each, 48 Bars Total)`;
           } else if (p.isSubdivisionsRoutine) {
-            descText = `Intelligent Routine • ${completedCount}/121 Tempos Completed (30-Sec Breaks)`;
+            descText = `Intelligent Routine • ${completedCount}/121 Tempos Completed (15-Sec Breaks)`;
           }
 
           item.innerHTML = `

@@ -469,7 +469,7 @@ class MetronomeEngine {
         window.dispatchEvent(new CustomEvent('count-in-complete'));
       } else {
         window.dispatchEvent(new CustomEvent('count-in-update', {
-          detail: { countInBar: this.countInBarCount, totalCountInBars: 2 }
+          detail: { countInBar: this.countInBarCount, totalCountInBars: this.countInTotalBars }
         }));
       }
       return; // Do NOT increment practice currentMeasureCount during count-in!
@@ -548,7 +548,7 @@ class MetronomeEngine {
           this.onSubdivisionsRoutineComplete();
           return;
         } else {
-          // Trigger 1-Minute Break before switching to the next tempo!
+          // Trigger 15-Second Break before switching to the next tempo!
           this.startSubdivisionsInterTempoBreak();
           return;
         }
@@ -1682,7 +1682,8 @@ class MetronomeEngine {
       }
     };
 
-    const delayMs = (time - this.audioCtx.currentTime) * 1000;
+    const latSec = (this.audioCtx.baseLatency || 0) + (this.audioCtx.outputLatency || 0);
+    const delayMs = (time - this.audioCtx.currentTime + latSec) * 1000;
     if (delayMs <= 0) {
       dispatchTick();
     } else {
@@ -1827,7 +1828,8 @@ class MetronomeEngine {
       }
     };
 
-    const delayMs = (time - this.audioCtx.currentTime) * 1000;
+    const latSec = (this.audioCtx.baseLatency || 0) + (this.audioCtx.outputLatency || 0);
+    const delayMs = (time - this.audioCtx.currentTime + latSec) * 1000;
     if (delayMs <= 0) {
       dispatchPolyTick();
     } else {
