@@ -241,6 +241,15 @@ class MetronomeEngine {
     window.dispatchEvent(new CustomEvent('metronome-state-changed', {
       detail: { isPlaying: true, isPaused: false }
     }));
+
+    // A context created without a user gesture stays suspended and never advances: say so instead of playing silence.
+    setTimeout(() => {
+      if (this.isPlaying && this.audioCtx && this.audioCtx.state !== 'running') {
+        this.stop();
+        const bar = document.getElementById('mainStatusBar');
+        if (bar) bar.textContent = 'Audio is blocked — press START again';
+      }
+    }, 300);
   }
 
   pause() {
@@ -688,37 +697,25 @@ class MetronomeEngine {
     }));
   }
 
-  onSubdivisionsRoutineComplete() {
+  async onSubdivisionsRoutineComplete() {
     this.stop();
     this.playSessionEndChime();
 
-    setTimeout(() => {
-      let promptMsg = "🎉 Subdivisions Session Complete!\n🔒 Enter Admin Password to log these 3 tempos as completed:";
-      while (true) {
-        const enteredPwd = prompt(promptMsg);
-        if (enteredPwd === null) {
-          alert("⚠️ Cancelled. These tempos were NOT marked as completed.");
-          window.dispatchEvent(new CustomEvent('subdivisions-routine-finished', {
-            detail: {
-              completedTempos: this.subdivisionsTempos,
-              verified: false
-            }
-          }));
-          break;
-        } else if (enteredPwd === "artisan") {
-          alert("✅ Admin Verified! 3 Tempos successfully saved.");
-          window.dispatchEvent(new CustomEvent('subdivisions-routine-finished', {
-            detail: {
-              completedTempos: this.subdivisionsTempos,
-              verified: true
-            }
-          }));
-          break;
-        } else {
-          promptMsg = "❌ WRONG PASSWORD! Please try again.\n🔒 Enter Admin Password (or click Cancel to skip):";
-        }
+    await new Promise((r) => setTimeout(r, 100)); // keep the settle delay the old blocking prompt had
+    const verified = await window.requestAdminPassword();
+
+    if (!verified) {
+      alert("⚠️ Cancelled. These tempos were NOT marked as completed.");
+    } else {
+      alert("✅ Admin Verified! 3 Tempos successfully saved.");
+    }
+
+    window.dispatchEvent(new CustomEvent('subdivisions-routine-finished', {
+      detail: {
+        completedTempos: this.subdivisionsTempos,
+        verified: verified
       }
-    }, 100);
+    }));
   }
 
   // --- Advanced routine datasets: fetched on first use, never on page load ---
@@ -873,39 +870,32 @@ class MetronomeEngine {
     this.applyEighthsAdvStepState();
   }
 
-  onEighthsAdvRoutineComplete() {
+  async onEighthsAdvRoutineComplete() {
     this.stop();
     this.playSessionEndChime();
 
     const batchNum = this.eighthsAdvCurrentBatchIdx + 1;
-    setTimeout(() => {
-      let promptMsg = `🎉 Batch ${batchNum}/15 Complete!\n🔒 Enter Admin Password to log Batch ${batchNum} as completed:`;
-      while (true) {
-        const enteredPwd = prompt(promptMsg);
-        if (enteredPwd === null) {
-          alert(`⚠️ Cancelled. Batch ${batchNum} was NOT marked as completed.`);
-          break;
-        } else if (enteredPwd === "artisan") {
-          const currentCompleted = this.getCompletedEighthsAdvBatches();
-          let updated = Array.from(new Set([...currentCompleted, batchNum]));
+    await new Promise((r) => setTimeout(r, 100)); // keep the settle delay the old blocking prompt had
 
-          if (updated.length >= 15) {
-            alert("🏆 CONGRATULATIONS! You completed all 15 Batches (256 Patterns)!\nResetting progress back to Batch 1 for your next session!");
-            updated = [];
-          } else {
-            alert(`✅ Admin Verified! Batch ${batchNum}/15 logged as completed.`);
-          }
+    if (!await window.requestAdminPassword()) {
+      alert(`⚠️ Cancelled. Batch ${batchNum} was NOT marked as completed.`);
+      return;
+    }
 
-          localStorage.setItem('apex_metronome_8th_adv_completed_batches', JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent('eighths-adv-batch-completed', {
-            detail: { completedBatches: updated }
-          }));
-          break;
-        } else {
-          promptMsg = "❌ WRONG PASSWORD! Please try again.\n🔒 Enter Admin Password (or click Cancel to skip):";
-        }
-      }
-    }, 100);
+    const currentCompleted = this.getCompletedEighthsAdvBatches();
+    let updated = Array.from(new Set([...currentCompleted, batchNum]));
+
+    if (updated.length >= 15) {
+      alert("🏆 CONGRATULATIONS! You completed all 15 Batches (256 Patterns)!\nResetting progress back to Batch 1 for your next session!");
+      updated = [];
+    } else {
+      alert(`✅ Admin Verified! Batch ${batchNum}/15 logged as completed.`);
+    }
+
+    localStorage.setItem('apex_metronome_8th_adv_completed_batches', JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('eighths-adv-batch-completed', {
+      detail: { completedBatches: updated }
+    }));
   }
 
   // --- 8th Triplet Adv Rhythm Preset Routine Logic (4096 Variations in 228 Batches) ---
@@ -1006,39 +996,32 @@ class MetronomeEngine {
     this.applyTripletsAdvStepState();
   }
 
-  onTripletsAdvRoutineComplete() {
+  async onTripletsAdvRoutineComplete() {
     this.stop();
     this.playSessionEndChime();
 
     const batchNum = this.tripletsAdvCurrentBatchIdx + 1;
-    setTimeout(() => {
-      let promptMsg = `🎉 Batch ${batchNum}/228 Complete!\n🔒 Enter Admin Password to log Batch ${batchNum} as completed:`;
-      while (true) {
-        const enteredPwd = prompt(promptMsg);
-        if (enteredPwd === null) {
-          alert(`⚠️ Cancelled. Batch ${batchNum} was NOT marked as completed.`);
-          break;
-        } else if (enteredPwd === "artisan") {
-          const currentCompleted = this.getCompletedTripletsAdvBatches();
-          let updated = Array.from(new Set([...currentCompleted, batchNum]));
+    await new Promise((r) => setTimeout(r, 100)); // keep the settle delay the old blocking prompt had
 
-          if (updated.length >= 228) {
-            alert("🏆 CONGRATULATIONS! You completed all 228 Batches (4096 Triplet Patterns)!\nResetting progress back to Batch 1 for your next cycle!");
-            updated = [];
-          } else {
-            alert(`✅ Admin Verified! Batch ${batchNum}/228 logged as completed.`);
-          }
+    if (!await window.requestAdminPassword()) {
+      alert(`⚠️ Cancelled. Batch ${batchNum} was NOT marked as completed.`);
+      return;
+    }
 
-          localStorage.setItem('apex_metronome_triplets_adv_completed_batches', JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent('triplets-adv-batch-completed', {
-            detail: { completedBatches: updated }
-          }));
-          break;
-        } else {
-          promptMsg = "❌ WRONG PASSWORD! Please try again.\n🔒 Enter Admin Password (or click Cancel to skip):";
-        }
-      }
-    }, 100);
+    const currentCompleted = this.getCompletedTripletsAdvBatches();
+    let updated = Array.from(new Set([...currentCompleted, batchNum]));
+
+    if (updated.length >= 228) {
+      alert("🏆 CONGRATULATIONS! You completed all 228 Batches (4096 Triplet Patterns)!\nResetting progress back to Batch 1 for your next cycle!");
+      updated = [];
+    } else {
+      alert(`✅ Admin Verified! Batch ${batchNum}/228 logged as completed.`);
+    }
+
+    localStorage.setItem('apex_metronome_triplets_adv_completed_batches', JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('triplets-adv-batch-completed', {
+      detail: { completedBatches: updated }
+    }));
   }
 
   // --- 16th Adv Rhythm Preset Routine Logic (65,536 Variations in 3,641 Batches) ---
@@ -1164,39 +1147,32 @@ class MetronomeEngine {
     this.applySixteenthsAdvStepState();
   }
 
-  onSixteenthsAdvRoutineComplete() {
+  async onSixteenthsAdvRoutineComplete() {
     this.stop();
     this.playSessionEndChime();
 
     const batchNum = this.sixteenthsAdvCurrentBatchIdx + 1;
-    setTimeout(() => {
-      let promptMsg = `🎉 Batch ${batchNum}/3641 Complete!\n🔒 Enter Admin Password to log Batch ${batchNum} as completed:`;
-      while (true) {
-        const enteredPwd = prompt(promptMsg);
-        if (enteredPwd === null) {
-          alert(`⚠️ Cancelled. Batch ${batchNum} was NOT marked as completed.`);
-          break;
-        } else if (enteredPwd === "artisan") {
-          const currentCompleted = this.getCompletedSixteenthsAdvBatches();
-          let updated = Array.from(new Set([...currentCompleted, batchNum]));
+    await new Promise((r) => setTimeout(r, 100)); // keep the settle delay the old blocking prompt had
 
-          if (updated.length >= 3641) {
-            alert("🏆 CONGRATULATIONS! You completed all 3,641 Batches (65,536 16th Patterns)!\nResetting progress back to Batch 1 for your next cycle!");
-            updated = [];
-          } else {
-            alert(`✅ Admin Verified! Batch ${batchNum}/3641 logged as completed.`);
-          }
+    if (!await window.requestAdminPassword()) {
+      alert(`⚠️ Cancelled. Batch ${batchNum} was NOT marked as completed.`);
+      return;
+    }
 
-          localStorage.setItem('apex_metronome_sixteenths_adv_completed_batches', JSON.stringify(updated));
-          window.dispatchEvent(new CustomEvent('sixteenths-adv-batch-completed', {
-            detail: { completedBatches: updated }
-          }));
-          break;
-        } else {
-          promptMsg = "❌ WRONG PASSWORD! Please try again.\n🔒 Enter Admin Password (or click Cancel to skip):";
-        }
-      }
-    }, 100);
+    const currentCompleted = this.getCompletedSixteenthsAdvBatches();
+    let updated = Array.from(new Set([...currentCompleted, batchNum]));
+
+    if (updated.length >= 3641) {
+      alert("🏆 CONGRATULATIONS! You completed all 3,641 Batches (65,536 16th Patterns)!\nResetting progress back to Batch 1 for your next cycle!");
+      updated = [];
+    } else {
+      alert(`✅ Admin Verified! Batch ${batchNum}/3641 logged as completed.`);
+    }
+
+    localStorage.setItem('apex_metronome_sixteenths_adv_completed_batches', JSON.stringify(updated));
+    window.dispatchEvent(new CustomEvent('sixteenths-adv-batch-completed', {
+      detail: { completedBatches: updated }
+    }));
   }
 
   // --- 8ths Rhythm Training Preset Routine Logic ---

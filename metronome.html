@@ -42,13 +42,13 @@
       <div class="tempo-display-wrapper">
         <div id="tempoBadge" class="tempo-term-badge">Allegro</div>
         <div class="tempo-number-box">
-          <input type="number" id="bpmInput" class="bpm-input" value="120" min="20" max="300">
+          <input type="number" id="bpmInput" class="bpm-input" value="120" min="20" max="300" aria-label="Tempo in beats per minute">
           <span class="bpm-label">BPM</span>
         </div>
 
         <!-- Scroll-Wheel Responsive Tempo Slider -->
         <div class="bpm-slider-container" style="width: 85%; margin: 8px auto 4px auto;">
-          <input type="range" id="bpmSlider" min="20" max="300" value="120">
+          <input type="range" id="bpmSlider" min="20" max="300" value="120" aria-label="Tempo slider, 20 to 300 BPM">
         </div>
         
         <!-- Consolidated Time Displays Below BPM -->
@@ -84,7 +84,7 @@
       <div class="controls-grid">
         <div class="control-group">
           <label>Time Signature</label>
-          <select id="timeSignatureSelect" class="custom-select">
+          <select id="timeSignatureSelect" class="custom-select" aria-label="Time signature">
             <option value="1">1/4 (Single Beat)</option>
             <option value="2">2/4 (March)</option>
             <option value="3">3/4 (Waltz)</option>
@@ -107,7 +107,7 @@
 
         <div class="control-group">
           <label>Subdivision</label>
-          <select id="subdivisionSelect" class="custom-select">
+          <select id="subdivisionSelect" class="custom-select" aria-label="Subdivision note value">
             <option value="0.5">Half Notes (0.5x)</option>
             <option value="0.75">Half Note Triplets (0.75x)</option>
             <option value="1" selected>Quarter Notes (1x)</option>
@@ -124,7 +124,7 @@
 
         <div class="control-group">
           <label>Sound Sample Set</label>
-          <select id="soundSetSelect" class="custom-select">
+          <select id="soundSetSelect" class="custom-select" aria-label="Sound sample set">
             <option value="woodblock" selected>Classic Woodblock</option>
             <option value="stick">Studio Drumstick Snap (Count-In)</option>
             <option value="beep">Digital Beep</option>
@@ -165,11 +165,11 @@
           <div class="controls-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="control-group">
               <label>Bars Played</label>
-              <input type="number" id="barsPlayedInput" class="custom-input" value="2" min="1" max="64">
+              <input type="number" id="barsPlayedInput" class="custom-input" value="2" min="1" max="64" aria-label="Bars played before muting">
             </div>
             <div class="control-group">
               <label>Bars Muted</label>
-              <input type="number" id="barsMutedInput" class="custom-input" value="3" min="1" max="64">
+              <input type="number" id="barsMutedInput" class="custom-input" value="3" min="1" max="64" aria-label="Bars muted">
             </div>
           </div>
         </div>
@@ -189,7 +189,7 @@
           <div class="controls-grid" style="grid-template-columns: 1fr 1fr; margin-top: 4px;">
             <div class="control-group">
               <label>Ramp Mode</label>
-              <select id="rampModeSelect" class="custom-select">
+              <select id="rampModeSelect" class="custom-select" aria-label="Tempo ramp mode">
                 <option value="bars">Bars</option>
                 <option value="time" selected>Timer</option>
               </select>
@@ -197,40 +197,40 @@
 
             <div id="rampTotalTimeContainer" class="control-group" style="display: flex;">
               <label>Total Limit (Min)</label>
-              <input type="number" id="rampTotalMinInput" class="custom-input" value="5" min="1" max="180">
+              <input type="number" id="rampTotalMinInput" class="custom-input" value="5" min="1" max="180" aria-label="Ramp total time limit in minutes">
             </div>
           </div>
 
           <div class="controls-grid" style="grid-template-columns: 1fr 1fr; margin-top: 4px;">
             <div class="control-group">
               <label>Start BPM</label>
-              <input type="number" id="rampStartBpmInput" class="custom-input" value="100" min="20" max="300">
+              <input type="number" id="rampStartBpmInput" class="custom-input" value="100" min="20" max="300" aria-label="Ramp start BPM">
             </div>
             <div class="control-group">
               <label>End / Max BPM</label>
-              <input type="number" id="rampTargetBpmInput" class="custom-input" value="135" min="20" max="300">
+              <input type="number" id="rampTargetBpmInput" class="custom-input" value="135" min="20" max="300" aria-label="Ramp end BPM">
             </div>
           </div>
 
           <div id="rampBarControls" class="controls-grid" style="grid-template-columns: 1fr 1fr; margin-top: 4px; display: none;">
             <div class="control-group">
               <label>Increment BPM</label>
-              <input type="number" id="rampIncInput" class="custom-input" value="5" min="1" max="50">
+              <input type="number" id="rampIncInput" class="custom-input" value="5" min="1" max="50" aria-label="BPM increment per ramp step">
             </div>
             <div class="control-group">
               <label>Every N Bars</label>
-              <input type="number" id="rampEveryBarsInput" class="custom-input" value="4" min="1" max="64">
+              <input type="number" id="rampEveryBarsInput" class="custom-input" value="4" min="1" max="64" aria-label="Bars between ramp steps">
             </div>
           </div>
 
           <div id="rampTimeControls" class="controls-grid" style="grid-template-columns: 1fr 1fr; margin-top: 4px; display: grid;">
             <div class="control-group">
               <label>Inc BPM per Step</label>
-              <input type="number" id="rampTimeIncInput" class="custom-input" value="10" min="1" max="50">
+              <input type="number" id="rampTimeIncInput" class="custom-input" value="10" min="1" max="50" aria-label="BPM increment per time step">
             </div>
             <div class="control-group">
               <label>Every N Minutes</label>
-              <input type="number" id="rampEveryMinInput" class="custom-input" value="1" min="1" max="60">
+              <input type="number" id="rampEveryMinInput" class="custom-input" value="1" min="1" max="60" aria-label="Minutes between ramp steps">
             </div>
           </div>
         </div>
@@ -241,7 +241,7 @@
         <div class="tool-card">
           <div class="toggle-row" style="margin-bottom: 2px;">
             <h3><span>⏳</span> Session Limit</h3>
-            <select id="sessionTimerPreset" class="custom-select" style="width: auto; padding: 4px 8px;">
+            <select id="sessionTimerPreset" class="custom-select" style="width: auto; padding: 4px 8px;" aria-label="Session time limit">
               <option value="0" selected>Off (Continuous)</option>
               <option value="60">1 Minute</option>
               <option value="120">2 Minutes</option>
@@ -266,7 +266,7 @@
             <span id="valMasterSidebar" style="font-weight: 800; color: var(--accent-primary); font-size: 1rem;">80%</span>
           </div>
           <div class="bpm-slider-container">
-            <input type="range" id="volMasterSidebar" min="0" max="100" value="80" style="width: 100%;">
+            <input type="range" id="volMasterSidebar" min="0" max="100" value="80" style="width: 100%;" aria-label="Master volume">
           </div>
         </div>
 
@@ -292,7 +292,7 @@
           <h3><span>💾</span> Preset Manager</h3>
           
           <div class="controls-grid" style="grid-template-columns: 2fr 1fr; margin-top: 8px;">
-            <input type="text" id="presetNameInput" class="custom-input" placeholder="Preset Name...">
+            <input type="text" id="presetNameInput" class="custom-input" placeholder="Preset Name..." aria-label="Preset name">
             <button id="btnSavePreset" class="btn-bump" style="background: var(--accent-primary); color: #000;">Save Preset</button>
           </div>
 
@@ -314,7 +314,7 @@
           </div>
           <div class="control-group">
             <label>Polyrhythm Ratio (Counter-Beats)</label>
-            <select id="polyBeatsSelect" class="custom-select">
+            <select id="polyBeatsSelect" class="custom-select" aria-label="Polyrhythm counter-beats">
               <option value="2">2 Beats against measure</option>
               <option value="3" selected>3 Beats against measure (e.g. 3:4)</option>
               <option value="4">4 Beats against measure (e.g. 4:3)</option>
@@ -333,31 +333,31 @@
           
           <div class="mixer-row">
             <span class="mixer-label">Master</span>
-            <input type="range" id="volMaster" min="0" max="100" value="80">
+            <input type="range" id="volMaster" min="0" max="100" value="80" aria-label="Master volume">
             <span id="valMaster" class="mixer-val">80%</span>
           </div>
 
           <div class="mixer-row">
             <span class="mixer-label">Accent</span>
-            <input type="range" id="volAccent" min="0" max="100" value="100">
+            <input type="range" id="volAccent" min="0" max="100" value="100" aria-label="Accent volume">
             <span id="valAccent" class="mixer-val">100%</span>
           </div>
 
           <div class="mixer-row">
             <span class="mixer-label">Normal Beat</span>
-            <input type="range" id="volBeat" min="0" max="100" value="70">
+            <input type="range" id="volBeat" min="0" max="100" value="70" aria-label="Normal beat volume">
             <span id="valBeat" class="mixer-val">70%</span>
           </div>
 
           <div class="mixer-row">
             <span class="mixer-label">Subdivisions</span>
-            <input type="range" id="volSub" min="0" max="100" value="40">
+            <input type="range" id="volSub" min="0" max="100" value="40" aria-label="Subdivision volume">
             <span id="valSub" class="mixer-val">40%</span>
           </div>
 
           <div class="mixer-row">
             <span class="mixer-label">Polyrhythm</span>
-            <input type="range" id="volPoly" min="0" max="100" value="60">
+            <input type="range" id="volPoly" min="0" max="100" value="60" aria-label="Polyrhythm volume">
             <span id="valPoly" class="mixer-val">60%</span>
           </div>
 
@@ -366,7 +366,7 @@
           <h3><span>🎷</span> Swing & Shuffle Feel</h3>
           <div class="mixer-row">
             <span class="mixer-label">Swing Feel</span>
-            <input type="range" id="swingSlider" min="50" max="75" value="50">
+            <input type="range" id="swingSlider" min="50" max="75" value="50" aria-label="Swing feel">
             <span id="valSwing" class="mixer-val">50%</span>
           </div>
           <span style="font-size: 0.78rem; color: var(--text-muted);">
@@ -388,7 +388,7 @@
           <div class="controls-grid" style="grid-template-columns: 1fr 1fr;">
             <div class="control-group">
               <label>Note Pitch</label>
-              <select id="droneNoteSelect" class="custom-select">
+              <select id="droneNoteSelect" class="custom-select" aria-label="Drone note pitch">
                 <option value="440">A4 (440 Hz)</option>
                 <option value="466.16">A#4 / Bb4</option>
                 <option value="493.88">B4</option>
@@ -405,7 +405,7 @@
             </div>
             <div class="control-group">
               <label>A4 Calibration</label>
-              <input type="number" id="droneCalibInput" class="custom-input" value="440" min="415" max="466">
+              <input type="number" id="droneCalibInput" class="custom-input" value="440" min="415" max="466" aria-label="A4 calibration frequency in Hz">
             </div>
           </div>
           
@@ -479,7 +479,7 @@
       <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px;">
         Enter Admin Password to delete preset:
       </p>
-      <input type="password" id="inputAdminPassword" class="custom-input" placeholder="Password..." style="width: 100%; text-align: center; margin-bottom: 10px; font-size: 1rem;">
+      <input type="password" id="inputAdminPassword" class="custom-input" placeholder="Password..." style="width: 100%; text-align: center; margin-bottom: 10px; font-size: 1rem;" aria-label="Admin password">
       <div id="passwordErrorMsg" style="color: #ef4444; font-size: 0.82rem; font-weight: 600; display: none; margin-bottom: 12px;">
         ❌ Incorrect Password. Please try again.
       </div>
@@ -1913,6 +1913,7 @@
 
       // Password Modal Handlers
       let pendingPasswordAction = null;
+      let cancelPasswordRequest = null;
       const modalPassword = document.getElementById('modalPassword');
       const inputAdminPassword = document.getElementById('inputAdminPassword');
       const passwordErrorMsg = document.getElementById('passwordErrorMsg');
@@ -1948,16 +1949,33 @@
         }
       }
 
+      // Cancel/✕/Escape all mean "no": resolve false so an awaiting caller takes its cancel path.
+      function cancelPasswordModal() {
+        const cancel = cancelPasswordRequest;
+        cancelPasswordRequest = null;
+        closePasswordModal();
+        if (cancel) cancel();
+      }
+
+      // Promise form of the same modal, for callers that need to await the verdict instead of a callback.
+      window.requestAdminPassword = () => new Promise((resolve) => {
+        cancelPasswordRequest = () => resolve(false);
+        openPasswordModal(() => {
+          cancelPasswordRequest = null;
+          resolve(true);
+        });
+      });
+
       if (btnSubmitPassword) btnSubmitPassword.addEventListener('click', submitPassword);
-      if (btnCancelPassword) btnCancelPassword.addEventListener('click', closePasswordModal);
-      if (btnClosePasswordModal) btnClosePasswordModal.addEventListener('click', closePasswordModal);
+      if (btnCancelPassword) btnCancelPassword.addEventListener('click', cancelPasswordModal);
+      if (btnClosePasswordModal) btnClosePasswordModal.addEventListener('click', cancelPasswordModal);
       if (inputAdminPassword) {
         inputAdminPassword.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
             submitPassword();
           } else if (e.key === 'Escape') {
-            closePasswordModal();
+            cancelPasswordModal();
           }
         });
       }
