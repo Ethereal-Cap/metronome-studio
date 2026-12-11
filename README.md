@@ -69,7 +69,9 @@ Run locally on Windows, macOS, or Linux using Python:
 python run_metronome.py
 ```
 
-This launches a zero-dependency HTTP server on port 8000 and opens `http://localhost:8000/metronome.html` in your web browser.
+This launches a zero-dependency HTTP server on port **8520** and opens `http://localhost:8520/metronome.html` in your web browser.
+
+The launcher serves this machine only (`127.0.0.1`, nothing on the Wi-Fi can reach it), refuses dot-paths such as `.git` and `.env`, and validates every progress save before writing it. On exit it syncs `completed_tempos.json` to GitHub only when the file actually changed, printing git's error if the push fails.
 
 ---
 
