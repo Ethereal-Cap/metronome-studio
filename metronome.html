@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Apex Metronome Studio v1.45</title>
+  <title>Apex Metronome Studio v1.46</title>
   <meta name="theme-color" content="#121214">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="styles.css?v=1.45">
+  <link rel="stylesheet" href="styles.css?v=1.46">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
   <header class="app-header">
     <div class="brand-title">
       <span class="brand-icon">⏱️</span>
-      <span>Apex Metronome Studio <span style="font-size:0.75rem; color:var(--accent-primary); font-weight:700;">v1.45</span></span>
+      <span>Apex Metronome Studio <span style="font-size:0.75rem; color:var(--accent-primary); font-weight:700;">v1.46</span></span>
     </div>
   </header>
 
@@ -529,7 +529,7 @@
   </div>
 
   <!-- Attach JavaScript Engine & Controllers -->
-  <script src="metronome.js?v=1.45"></script>
+  <script src="metronome.js?v=1.46"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
@@ -1458,7 +1458,7 @@
         subdivisionSelect.value = p.sub;
         soundSetSelect.value = p.sound;
 
-        // Presets saved before 1.45 carry no voice/click fields: they land on voice off, click on.
+        // Presets saved before the spoken count carry no voice/click fields: they land on voice off, click on.
         metronome.voiceName = p.voiceName || DEFAULT_VOICE_NAME;
         voiceSelect.value = metronome.voiceName;
         const clickOn = p.clickOn === undefined ? true : Boolean(p.clickOn);

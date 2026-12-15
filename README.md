@@ -42,7 +42,7 @@ Because Apex Metronome Studio runs entirely client-side, it can be hosted online
    - `manifest.webmanifest`
    - `sw.js`
    - `icons/` (`icon-192.png`, `icon-512.png`)
-   - `voice/` (`neerja.mp3`, `prabhat.mp3`, `aria.mp3`, `guy.mp3`, `voice_manifest.json`)
+   - `voice/` (`neerja.mp3`, `prabhat.mp3`, `aria.mp3`, `guy.mp3`, `neerja_fast.mp3`, `prabhat_fast.mp3`, `aria_fast.mp3`, `guy_fast.mp3`, `voice_manifest.json`)
    - `eighths_adv_batches.json`
    - `triplets_adv_batches.json`
    - `sixteenths_adv_batches.json`

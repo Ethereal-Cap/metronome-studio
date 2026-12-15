@@ -2,6 +2,13 @@
 APEX METRONOME STUDIO - VERSION TRACKER & CHANGELOG
 ===============================================================================
 
+[Version 1.46] - Two-tier spoken count
+- Two tiers per voice: the natural sprite (unchanged) and a compressed fast sprite (voice/*_fast.mp3), used only when the slot is too short for the natural clip. The engine picks one tier per subdivision and loads both sprites for every voice.
+- Every token is normalised at build time with atempo, so all four voices behave identically — same token lengths, same tempo ceilings.
+- 16ths now speak to at least 100 BPM and 8ths to at least 200 BPM in every voice.
+- Eighth triplets now say one · and · a instead of trip · let. trip and let no longer exist.
+- Service worker caches all eight sprites (natural + fast) and the manifest, so the fast tier works offline.
+
 [Version 1.45] - Spoken count
 - Optional spoken count: four pre-rendered voices (en-IN Neerja, en-IN Prabhat, en-US Aria, en-US Guy) sliced from one sprite per voice with a per-token manifest.
 - Beat numbers on every beat onset, syllable names on subdivisions (e / and / a, trip / let, ta / ka / di / mi), scheduled on the same audio timestamp as the click.
