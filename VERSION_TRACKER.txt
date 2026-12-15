@@ -6,7 +6,7 @@ APEX METRONOME STUDIO - VERSION TRACKER & CHANGELOG
 - Optional spoken count: four pre-rendered voices (en-IN Neerja, en-IN Prabhat, en-US Aria, en-US Guy) sliced from one sprite per voice with a per-token manifest.
 - Beat numbers on every beat onset, syllable names on subdivisions (e / and / a, trip / let, ta / ka / di / mi), scheduled on the same audio timestamp as the click.
 - Two independent switches in the sidebar: spoken count (default off) and metronome click (default on). Voice picker and a Spoken Voice fader (default 90%) sit beside them.
-- Tempo cutoff: a syllable that would still be sounding two slots later is dropped so the count never smears; beat numbers always speak.
+- Tempo cutoff: a subdivision syllable speaks only when its clip fits its own slot (clip length + 30 ms ≤ slot); above that the syllables stay silent and beat numbers carry the count.
 - Presets carry voiceOn / voiceName / clickOn; presets saved before 1.45 apply as voice off, click on.
 - Service worker caches the four sprites and the manifest, so the spoken count works offline.
 
