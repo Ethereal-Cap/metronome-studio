@@ -36,6 +36,7 @@ class MetronomeEngine {
     this.voiceName = 'en-IN-Neerja';
     this.voiceVolume = 0.9;
     this.voiceBuffer = null;
+    this.voiceFastBuffer = null;
     this.voiceManifest = null;
     this.voiceLoading = false;
 
@@ -1725,7 +1726,7 @@ class MetronomeEngine {
 
   async loadVoiceSprite() {
     if (this.voiceLoading) return;
-    if (this.voiceBuffer && this.voiceManifest && this.voiceManifest.name === this.voiceName) return;
+    if (this.voiceBuffer && this.voiceFastBuffer && this.voiceManifest && this.voiceManifest.name === this.voiceName) return;
     this.voiceLoading = true;
     try {
       // Name is stamped on the cached entry so picking another voice reloads instead of silently keeping the old one.
@@ -1737,15 +1738,21 @@ class MetronomeEngine {
         voice.name = this.voiceName;
         this.voiceManifest = voice;
       }
-      // Drop the old sprite before fetching: a mid-playback switch must never speak new offsets from the previous voice.
+      // Drop both sprites before fetching: a mid-playback switch must never speak new offsets from the previous voice.
       this.voiceBuffer = null;
-      const res = await fetch(this.voiceManifest.file);
-      if (!res.ok) throw new Error('sprite HTTP ' + res.status);
-      this.voiceBuffer = await this.audioCtx.decodeAudioData(await res.arrayBuffer());
+      this.voiceFastBuffer = null;
+      const natural = await fetch(this.voiceManifest.file);
+      if (!natural.ok) throw new Error('sprite HTTP ' + natural.status);
+      const fast = await fetch(this.voiceManifest.fastFile);
+      if (!fast.ok) throw new Error('fast sprite HTTP ' + fast.status);
+      const [naturalData, fastData] = await Promise.all([natural.arrayBuffer(), fast.arrayBuffer()]);
+      this.voiceBuffer = await this.audioCtx.decodeAudioData(naturalData);
+      this.voiceFastBuffer = await this.audioCtx.decodeAudioData(fastData);
     } catch (err) {
       // One line for the console; the switch stays off so the scheduler never throws on this again.
       console.warn('Spoken count unavailable:', err.message);
       this.voiceBuffer = null;
+      this.voiceFastBuffer = null;
       this.voiceManifest = null;
       this.voiceEnabled = false;
     } finally {
@@ -1755,7 +1762,7 @@ class MetronomeEngine {
 
   syllableMap(width) {
     if (width === 2) return ['and'];
-    if (width === 3) return ['trip', 'let'];
+    if (width === 3) return ['and', 'a'];
     if (width === 4) return ['e', 'and', 'a'];
     const ta = ['ta', 'ka', 'di', 'mi'];
     return Array.from({ length: Math.max(0, width - 1) }, (_, i) => ta[i % 4]);
@@ -1771,18 +1778,37 @@ class MetronomeEngine {
     // Width from the grid row, not this.subdivision: a routine can install a grid of a different size.
     const width = (row && row.length) ? row.length : Math.max(1, Math.round(this.subdivision));
     const tokens = this.voiceManifest.tokens;
+    const fastTokens = this.voiceManifest.fastTokens || {};
     const syllables = subStep === 0 ? null : this.syllableMap(width);
     const word = syllables ? syllables[subStep - 1] : COUNT_WORDS[beat % COUNT_WORDS.length];
-    // A syllable speaks only when its clip fits its own slot; numbers always speak.
-    const token = word ? tokens[word] : undefined;
-    if (!token) return;
-    // All-or-nothing per subdivision: judge the set by its longest clip, so 16ths never speak half a grid.
-    if (syllables && Math.max(...syllables.map(w => (tokens[w] || [0, 0])[1])) + 0.03 > ((60 / this.tempo) / width)) return;
+    const natural = word ? tokens[word] : undefined;
+    if (!natural) return;
+
+    // One tier decision per subdivision, judged by the set's longest clip + 30 ms guard, so a grid never speaks half.
+    const slot = (60 / this.tempo) / width;
+    const worst = (map) => {
+      const clips = syllables.map(w => map[w]);
+      return clips.some(c => !c) ? Infinity : Math.max(...clips.map(c => c[1])) + 0.03;
+    };
+    let token = natural;
+    let buffer = this.voiceBuffer;
+    const fastBuffer = this.voiceFastBuffer;
+    if (syllables) {
+      if (worst(tokens) > slot) {
+        if (!fastBuffer || worst(fastTokens) > slot) return;
+        buffer = fastBuffer;
+        token = fastTokens[word];
+      }
+    } else if (fastBuffer && natural[1] + 0.03 > slot && fastTokens[word] && fastTokens[word][1] + 0.03 <= slot) {
+      // Numbers are never dropped: natural when it fits, else fast when it fits, else natural anyway.
+      buffer = fastBuffer;
+      token = fastTokens[word];
+    }
 
     const gain = this.audioCtx.createGain();
     const source = this.audioCtx.createBufferSource();
     gain.gain.value = this.voiceVolume * this.masterVolume;
-    source.buffer = this.voiceBuffer;
+    source.buffer = buffer;
     source.connect(gain);
     gain.connect(this.audioCtx.destination);
     source.start(time, token[0], token[1]);
