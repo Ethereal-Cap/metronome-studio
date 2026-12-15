@@ -1772,11 +1772,10 @@ class MetronomeEngine {
     const width = (row && row.length) ? row.length : Math.max(1, Math.round(this.subdivision));
     const tokens = this.voiceManifest.tokens;
     const word = subStep === 0 ? COUNT_WORDS[beat % COUNT_WORDS.length] : this.syllableMap(width)[subStep - 1];
-    // Clips run 0.14-0.58 s: a syllable still sounding two slots later smears the next beat. Numbers always speak.
-    if (subStep > 0 && (!word || tokens[word][1] + 0.03 > ((60 / this.tempo) / width) * 2)) return;
-
-    const token = tokens[word];
+    // A syllable speaks only when its clip fits its own slot; numbers always speak.
+    const token = word ? tokens[word] : undefined;
     if (!token) return;
+    if (subStep > 0 && token[1] + 0.03 > ((60 / this.tempo) / width)) return;
 
     const gain = this.audioCtx.createGain();
     const source = this.audioCtx.createBufferSource();
