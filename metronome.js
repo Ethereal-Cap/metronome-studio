@@ -1799,8 +1799,8 @@ class MetronomeEngine {
         buffer = fastBuffer;
         token = fastTokens[word];
       }
-    } else if (fastBuffer && natural[1] + 0.03 > slot && fastTokens[word] && fastTokens[word][1] + 0.03 <= slot) {
-      // Numbers are never dropped: natural when it fits, else fast when it fits, else natural anyway.
+    } else if (fastBuffer && natural[1] + 0.03 > slot && fastTokens[word]) {
+      // Numbers are never dropped, and when nothing fits the shorter clip can only reduce overlap.
       buffer = fastBuffer;
       token = fastTokens[word];
     }
