@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Apex Metronome Studio v1.44</title>
+  <title>Apex Metronome Studio v1.45</title>
   <meta name="theme-color" content="#121214">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="stylesheet" href="styles.css?v=1.44">
+  <link rel="stylesheet" href="styles.css?v=1.45">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
   <header class="app-header">
     <div class="brand-title">
       <span class="brand-icon">⏱️</span>
-      <span>Apex Metronome Studio <span style="font-size:0.75rem; color:var(--accent-primary); font-weight:700;">v1.44</span></span>
+      <span>Apex Metronome Studio <span style="font-size:0.75rem; color:var(--accent-primary); font-weight:700;">v1.45</span></span>
     </div>
   </header>
 
@@ -133,6 +133,38 @@
             <option value="marimba">Warm Marimba</option>
             <option value="pingpong">Ping-Pong Click</option>
           </select>
+        </div>
+
+        <div class="control-group" style="grid-column: 1 / -1; gap: 10px;">
+          <div class="toggle-row">
+            <div>
+              <label style="display: block; margin-bottom: 2px;"><span>🗣️</span> Spoken Count</label>
+              <div style="font-size: 0.73rem; color: var(--text-muted);">Speaks the beat numbers and subdivision syllables</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="voiceToggle">
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
+          <div class="control-group" style="gap: 6px;">
+            <label>Voice</label>
+            <select id="voiceSelect" class="custom-select" aria-label="Spoken count voice">
+              <option value="en-IN-Neerja" selected>en-IN Neerja</option>
+              <option value="en-IN-Prabhat">en-IN Prabhat</option>
+              <option value="en-US-Aria">en-US Aria</option>
+              <option value="en-US-Guy">en-US Guy</option>
+            </select>
+          </div>
+          <div class="toggle-row">
+            <div>
+              <label style="display: block; margin-bottom: 2px;"><span>🔊</span> Metronome Click</label>
+              <div style="font-size: 0.73rem; color: var(--text-muted);">Click under the spoken count</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="clickToggle" checked>
+              <span class="slider-toggle"></span>
+            </label>
+          </div>
         </div>
       </div>
 
@@ -361,6 +393,12 @@
             <span id="valPoly" class="mixer-val">60%</span>
           </div>
 
+          <div class="mixer-row">
+            <span class="mixer-label">Voice</span>
+            <input type="range" id="volVoice" min="0" max="100" value="90" aria-label="Spoken voice volume">
+            <span id="valVoice" class="mixer-val">90%</span>
+          </div>
+
           <hr style="border: none; border-top: 1px solid var(--border-color); margin: 12px 0;">
 
           <h3><span>🎷</span> Swing & Shuffle Feel</h3>
@@ -491,7 +529,7 @@
   </div>
 
   <!-- Attach JavaScript Engine & Controllers -->
-  <script src="metronome.js?v=1.44"></script>
+  <script src="metronome.js?v=1.45"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
@@ -1420,6 +1458,15 @@
         subdivisionSelect.value = p.sub;
         soundSetSelect.value = p.sound;
 
+        // Presets saved before 1.45 carry no voice/click fields: they land on voice off, click on.
+        metronome.voiceName = p.voiceName || DEFAULT_VOICE_NAME;
+        voiceSelect.value = metronome.voiceName;
+        const clickOn = p.clickOn === undefined ? true : Boolean(p.clickOn);
+        clickToggle.checked = clickOn;
+        metronome.clickEnabled = clickOn;
+        voiceToggle.checked = Boolean(p.voiceOn);
+        metronome.setVoiceEnabled(Boolean(p.voiceOn));
+
         renderBeatGrid();
 
         metronome.routineActive = Boolean(p.routineActive);
@@ -1554,6 +1601,9 @@
           beats: metronome.beatsPerMeasure,
           sub: metronome.subdivision,
           sound: metronome.soundSet,
+          voiceOn: metronome.voiceEnabled,
+          voiceName: metronome.voiceName,
+          clickOn: metronome.clickEnabled,
           gapEnabled: metronome.gapTrainerEnabled,
           barsPlayed: metronome.barsPlayed,
           barsMuted: metronome.barsMuted,
@@ -1634,6 +1684,27 @@
       volPoly.addEventListener('input', () => {
         metronome.polyVolume = volPoly.value / 100;
         document.getElementById('valPoly').textContent = `${volPoly.value}%`;
+      });
+
+      // Spoken count: switch, voice picker, click switch and voice fader drive the engine live.
+      const voiceToggle = document.getElementById('voiceToggle');
+      const voiceSelect = document.getElementById('voiceSelect');
+      const clickToggle = document.getElementById('clickToggle');
+      const volVoice = document.getElementById('volVoice');
+      const valVoice = document.getElementById('valVoice');
+      const DEFAULT_VOICE_NAME = 'en-IN-Neerja';
+
+      voiceToggle.addEventListener('change', (e) => metronome.setVoiceEnabled(e.target.checked));
+      voiceSelect.addEventListener('change', (e) => {
+        metronome.voiceName = e.target.value;
+        if (metronome.voiceEnabled) metronome.loadVoiceSprite();
+      });
+      clickToggle.addEventListener('change', (e) => {
+        metronome.clickEnabled = e.target.checked;
+      });
+      volVoice.addEventListener('input', () => {
+        metronome.voiceVolume = volVoice.value / 100;
+        valVoice.textContent = `${volVoice.value}%`;
       });
       swingSlider.addEventListener('input', () => {
         metronome.swing = parseInt(swingSlider.value, 10);
@@ -1888,6 +1959,16 @@
         document.getElementById('valPoly').textContent = "60%";
         swingSlider.value = 50;
         document.getElementById('valSwing').textContent = "50%";
+
+        metronome.voiceEnabled = false;
+        metronome.clickEnabled = true;
+        metronome.voiceName = DEFAULT_VOICE_NAME;
+        metronome.voiceVolume = 0.9;
+        voiceToggle.checked = false;
+        clickToggle.checked = true;
+        voiceSelect.value = DEFAULT_VOICE_NAME;
+        volVoice.value = 90;
+        valVoice.textContent = "90%";
 
         document.getElementById('polyToggle').checked = false;
         document.getElementById('polyBeatsSelect').value = "3";
