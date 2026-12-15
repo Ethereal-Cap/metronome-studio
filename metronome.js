@@ -6,6 +6,9 @@
 
 window.__batchCache = {};
 
+const COUNT_WORDS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten',
+  'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen'];
+
 class MetronomeEngine {
   constructor() {
     // Audio Context & State
@@ -26,6 +29,15 @@ class MetronomeEngine {
     this.beatVolume = 0.7;
     this.subVolume = 0.4;
     this.polyVolume = 0.6;
+
+    // Spoken count (voice) — off until asked for, so nothing is fetched on load. Click switch is separate.
+    this.voiceEnabled = false;
+    this.clickEnabled = true;
+    this.voiceName = 'en-IN-Neerja';
+    this.voiceVolume = 0.9;
+    this.voiceBuffer = null;
+    this.voiceManifest = null;
+    this.voiceLoading = false;
 
     // 2D Subdivision Note Matrix: [beatIndex][subStepIndex] -> 'accent', 'normal', 'weak', 'mute'
     this.subdivisionGrid = [];
@@ -1704,6 +1716,77 @@ class MetronomeEngine {
     }
   }
 
+  setVoiceEnabled(on) {
+    this.voiceEnabled = !!on;
+    if (!this.voiceEnabled) return;
+    this.initAudio();
+    this.loadVoiceSprite();
+  }
+
+  async loadVoiceSprite() {
+    if (this.voiceLoading) return;
+    if (this.voiceBuffer && this.voiceManifest && this.voiceManifest.name === this.voiceName) return;
+    this.voiceLoading = true;
+    try {
+      // Name is stamped on the cached entry so picking another voice reloads instead of silently keeping the old one.
+      if (!this.voiceManifest || this.voiceManifest.name !== this.voiceName) {
+        const res = await fetch('voice/voice_manifest.json');
+        if (!res.ok) throw new Error('manifest HTTP ' + res.status);
+        const voice = (await res.json()).voices[this.voiceName];
+        if (!voice) throw new Error('unknown voice ' + this.voiceName);
+        voice.name = this.voiceName;
+        this.voiceManifest = voice;
+      }
+      // Drop the old sprite before fetching: a mid-playback switch must never speak new offsets from the previous voice.
+      this.voiceBuffer = null;
+      const res = await fetch(this.voiceManifest.file);
+      if (!res.ok) throw new Error('sprite HTTP ' + res.status);
+      this.voiceBuffer = await this.audioCtx.decodeAudioData(await res.arrayBuffer());
+    } catch (err) {
+      // One line for the console; the switch stays off so the scheduler never throws on this again.
+      console.warn('Spoken count unavailable:', err.message);
+      this.voiceBuffer = null;
+      this.voiceManifest = null;
+      this.voiceEnabled = false;
+    } finally {
+      this.voiceLoading = false;
+    }
+  }
+
+  syllableMap(width) {
+    if (width === 2) return ['and'];
+    if (width === 3) return ['trip', 'let'];
+    if (width === 4) return ['e', 'and', 'a'];
+    const ta = ['ta', 'ka', 'di', 'mi'];
+    return Array.from({ length: Math.max(0, width - 1) }, (_, i) => ta[i % 4]);
+  }
+
+  speakNote(beat, subStep, time) {
+    if (!this.voiceEnabled || !this.voiceBuffer || !this.voiceManifest) return;
+    if (this.isPaused || this.inRoutineBreak || this.inSubdivisionsBreak) return;
+
+    const row = this.subdivisionGrid[beat];
+    if (!this.inCountIn && (this.isBarMuted || (row && row[subStep] === 'mute'))) return;
+
+    // Width from the grid row, not this.subdivision: a routine can install a grid of a different size.
+    const width = (row && row.length) ? row.length : Math.max(1, Math.round(this.subdivision));
+    const tokens = this.voiceManifest.tokens;
+    const word = subStep === 0 ? COUNT_WORDS[beat % COUNT_WORDS.length] : this.syllableMap(width)[subStep - 1];
+    // Clips run 0.14-0.58 s: a syllable still sounding two slots later smears the next beat. Numbers always speak.
+    if (subStep > 0 && (!word || tokens[word][1] + 0.03 > ((60 / this.tempo) / width) * 2)) return;
+
+    const token = tokens[word];
+    if (!token) return;
+
+    const gain = this.audioCtx.createGain();
+    const source = this.audioCtx.createBufferSource();
+    gain.gain.value = this.voiceVolume * this.masterVolume;
+    source.buffer = this.voiceBuffer;
+    source.connect(gain);
+    gain.connect(this.audioCtx.destination);
+    source.start(time, token[0], token[1]);
+  }
+
   scheduleNote(beat, subStep, time) {
     let subState = (this.subdivisionGrid[beat] && this.subdivisionGrid[beat][subStep]) ? this.subdivisionGrid[beat][subStep] : 'normal';
     const isMainBeat = subStep === 0;
@@ -1737,7 +1820,8 @@ class MetronomeEngine {
 
     if (this.inCountIn) {
       if (!isMainBeat) return;
-      this.playCountInTone(time, this.accentVolume, beat === 0);
+      if (this.clickEnabled) this.playCountInTone(time, this.accentVolume, beat === 0);
+      this.speakNote(beat, subStep, time);
       return;
     }
 
@@ -1767,7 +1851,8 @@ class MetronomeEngine {
     }
 
     const effIsMainBeat = (this.uniformSoundEnabled && subState === 'normal') ? true : isMainBeat;
-    this.playSyntheticTone(freq, time, noteVol, effIsMainBeat);
+    if (this.clickEnabled) this.playSyntheticTone(freq, time, noteVol, effIsMainBeat);
+    this.speakNote(beat, subStep, time);
   }
 
   isLastBarOfSession() {
